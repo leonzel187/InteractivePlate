@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<title>בניית הצלחת — תזונה וספורט</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<style>
+  :root{
+    --bg:#0f172a;
+    --bg-2:#1e293b;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --carbs:#f59e0b;
+    --carbs-soft:#fef3c7;
+    --protein:#ef4444;
+    --protein-soft:#fee2e2;
+    --fat:#10b981;
+    --fat-soft:#d1fae5;
+    --accent:#6366f1;
+    --accent-2:#8b5cf6;
+    --good:#16a34a;
+    --bad:#dc2626;
+    --shadow:0 10px 30px rgba(15,23,42,.12);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Heebo', system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    background:linear-gradient(135deg,#eef2ff 0%,#fdf4ff 50%,#ecfeff 100%);
+    color:var(--ink);
+    min-height:100vh;
+    padding:18px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1200px;margin:0 auto}
+  header.hero{
+    background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
+    color:#fff;border-radius:var(--radius);padding:22px 24px;
+    box-shadow:var(--shadow);
+    display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;
+  }
+  header.hero h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+  header.hero p{margin:4px 0 0;opacity:.9;font-size:14px}
+  .goal-toggle{display:flex;gap:6px;background:rgba(255,255,255,.15);padding:6px;border-radius:14px;backdrop-filter:blur(6px)}
+  .goal-btn{
+    border:none;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:15px;
+    padding:10px 18px;border-radius:10px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:8px;
+  }
+  .goal-btn.active{background:#fff;color:var(--accent)}
+  .goal-btn:not(.active):hover{background:rgba(255,255,255,.1)}
+
+  .layout{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .panel{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 12px;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+  .panel h2 small{font-weight:500;color:var(--muted);font-size:13px;margin-right:auto}
+
+  .categories{display:grid;grid-template-columns:1fr;gap:14px}
+  .category h3{
+    margin:0 0 8px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;
+    padding:6px 10px;border-radius:10px;width:fit-content;
+  }
+  .category[data-cat="carbs"] h3{background:var(--carbs-soft);color:#92400e}
+  .category[data-cat="protein"] h3{background:var(--protein-soft);color:#991b1b}
+  .category[data-cat="fat"] h3{background:var(--fat-soft);color:#065f46}
+  .foods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:520px){.foods{grid-template-columns:repeat(2,1fr)}}
+
+  .food{
+    background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:10px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;cursor:grab;
+    transition:transform .15s, box-shadow .15s, border-color .15s;
+    user-select:none;-webkit-user-select:none;touch-action:none;text-align:center;
+  }
+  .food:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(15,23,42,.08);border-color:#cbd5e1}
+  .food:active{cursor:grabbing}
+  .food.dragging{opacity:.4}
+  .food .ico{font-size:30px;line-height:1}
+  .food .nm{font-size:13px;font-weight:600}
+  .food .kcal{font-size:11px;color:var(--muted)}
+  .food[data-cat="carbs"]{border-color:#fde68a}
+  .food[data-cat="protein"]{border-color:#fecaca}
+  .food[data-cat="fat"]{border-color:#a7f3d0}
+
+  .plate-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .plate{
+    width:min(380px,90%);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #ffffff 0%, #f1f5f9 65%, #e2e8f0 100%);
+    border:10px solid #fff;
+    box-shadow:0 0 0 2px #cbd5e1, 0 20px 40px rgba(15,23,42,.18), inset 0 0 30px rgba(15,23,42,.05);
+    display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:30px;
+    transition:transform .2s, box-shadow .2s;
+  }
+  .plate.over{transform:scale(1.02);box-shadow:0 0 0 4px var(--accent), 0 24px 50px rgba(99,102,241,.35), inset 0 0 30px rgba(99,102,241,.08)}
+  .plate-empty{color:var(--muted);font-size:15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+
+  .chip{
+    background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 10px 6px 8px;
+    display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+    box-shadow:0 2px 6px rgba(15,23,42,.08);animation:pop .2s ease-out;
+  }
+  .chip[data-cat="carbs"]{border-color:#fcd34d;background:#fffbeb}
+  .chip[data-cat="protein"]{border-color:#fca5a5;background:#fef2f2}
+  .chip[data-cat="fat"]{border-color:#6ee7b7;background:#f0fdf4}
+  .chip .ico{font-size:18px}
+  .chip .x{
+    background:rgba(15,23,42,.08);border:none;width:20px;height:20px;border-radius:50%;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink);
+  }
+  .chip .x:hover{background:var(--bad);color:#fff}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+
+  .bars{display:flex;flex-direction:column;gap:10px;width:100%}
+  .bar-row{display:flex;flex-direction:column;gap:4px}
+  .bar-head{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+  .bar-head .target{color:var(--muted);font-weight:500;font-size:12px}
+  .bar{height:12px;background:#f1f5f9;border-radius:999px;overflow:hidden;position:relative}
+  .bar .fill{height:100%;border-radius:999px;transition:width .35s ease;width:0%}
+  .bar-row[data-cat="carbs"] .fill{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
+  .bar-row[data-cat="protein"] .fill{background:linear-gradient(90deg,#f87171,#ef4444)}
+  .bar-row[data-cat="fat"] .fill{background:linear-gradient(90deg,#34d399,#10b981)}
+  .bar .target-zone{position:absolute;top:0;bottom:0;background:rgba(99,102,241,.18);border-right:2px dashed var(--accent);border-left:2px dashed var(--accent)}
+
+  .totals{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed var(--line);margin-top:6px}
+  .kcal-big{font-size:22px;font-weight:800}
+  .kcal-big small{font-size:12px;font-weight:500;color:var(--muted)}
+
+  .actions{display:flex;gap:10px;margin-top:14px}
+  .btn{
+    flex:1;padding:14px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s, box-shadow .15s, filter .15s;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.4)}
+  .btn-primary:hover{filter:brightness(1.05)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:#f1f5f9;color:var(--ink)}
+  .btn-ghost:hover{background:#e2e8f0}
+
+  .feedback{
+    margin-top:14px;padding:14px 16px;border-radius:14px;display:none;align-items:flex-start;gap:12px;
+    border:2px solid transparent;animation:slideIn .3s ease-out;
+  }
+  .feedback.show{display:flex}
+  .feedback.good{background:#f0fdf4;border-color:#86efac;color:#14532d}
+  .feedback.bad{background:#fef2f2;border-color:#fca5a5;color:#7f1d1d}
+  .feedback.warn{background:#fffbeb;border-color:#fcd34d;color:#78350f}
+  .feedback .icon{font-size:26px;line-height:1}
+  .feedback .body strong{display:block;margin-bottom:4px;font-size:15px}
+  .feedback .body ul{margin:6px 0 0;padding-right:18px;font-size:13px;line-height:1.6}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ghost element while dragging on touch */
+  .touch-ghost{
+    position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%) scale(1.1);
+    opacity:.95;filter:drop-shadow(0 8px 20px rgba(15,23,42,.3));
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <div>
+      <h1>🍽️ בניית הצלחת המושלמת</h1>
+      <p>גרור מאכלים אל הצלחת והרכב ארוחה מאוזנת לפי המטרה שלך</p>
+    </div>
+    <div class="goal-toggle" role="tablist" aria-label="בחירת מטרה">
+      <button class="goal-btn active" data-goal="bulk" role="tab">💪 בניית מסה</button>
+      <button class="goal-btn" data-goal="cut" role="tab">🔥 חיטוב</button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <section class="panel">
+      <h2>🛒 מחסן המזון <small>מנה = 100 גרם</small></h2>
+      <div class="categories" id="bank"></div>
+    </section>
+
+    <section class="panel">
+      <h2>🍽️ הצלחת שלך</h2>
+      <div class="plate-wrap">
+        <div class="plate" id="plate" aria-label="אזור הצלחת — שחרר כאן">
+          <div class="plate-empty" id="plate-empty">
+            <div style="font-size:42px">🍽️</div>
+            <div>הצלחת ריקה — גרור מאכלים אל כאן</div>
+          </div>
+        </div>
+
+        <div class="bars" id="bars">
+          <div class="bar-row" data-cat="carbs">
+            <div class="bar-head"><span>פחמימות <span class="pct" data-pct="carbs">0%</span></span><span class="target" data-target="carbs">יעד: 50–60%</span></div>
+            <div class="bar"><div class="fill" data-fill="carbs"></div></div>
+          </div>
+          <div class="bar-row" data-cat="protein">
+            <div class="bar-head"><span>חלבון <span class="pct" data-pct="protein">0%</span></span><span class="target" data-target="protein">יעד: 20–30%</span></div>
+            <div class="bar"><div class="fill" data-fill="protein"></div></div>
+          </div>
+          <div class="bar-row" data-cat="fat">
+            <div class="bar-head"><span>שומן <span class="pct" data-pct="fat">0%</span></span><span class="target" data-target="fat">יעד: 15–25%</span></div>
+            <div class="bar"><div class="fill" data-fill="fat"></div></div>
+          </div>
+          <div class="totals">
+            <span style="color:var(--muted);font-size:13px">סה״כ קלוריות בצלחת</span>
+            <span class="kcal-big"><span id="total-kcal">0</span> <small>קק״ל</small></span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="check-btn">✅ בדיקה</button>
+          <button class="btn btn-ghost" id="reset-btn">🔄 איפוס</button>
+        </div>
+
+        <div class="feedback" id="feedback" role="status"></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+/* ---------- Data ---------- */
+const FOODS = [
+  // carbs (per 100g cooked unless noted)
+  { id:'rice',        name:'אורז',     cat:'carbs',   icon:'🍚', kcal:130, c:28, p:3,   f:0.3 },
+  { id:'sweetpotato', name:'בטטה',    cat:'carbs',   icon:'🍠', kcal:86,  c:20, p:1.6, f:0.1 },
+  { id:'pasta',       name:'פסטה',    cat:'carbs',   icon:'🍝', kcal:131, c:25, p:5,   f:1.1 },
+
+  { id:'chicken',     name:'חזה עוף',  cat:'protein', icon:'🍗', kcal:165, c:0,  p:31,  f:3.6 },
+  { id:'tofu',        name:'טופו',    cat:'protein', icon:'🧈', kcal:76,  c:1.9,p:8,   f:4.8 },
+  { id:'salmon',      name:'סלמון',   cat:'protein', icon:'🐟', kcal:208, c:0,  p:20,  f:13  },
+
+  { id:'avocado',     name:'אבוקדו',  cat:'fat',     icon:'🥑', kcal:160, c:9,  p:2,   f:15  },
+  { id:'oil',         name:'שמן זית',  cat:'fat',     icon:'🫒', kcal:884, c:0,  p:0,   f:100 },
+  { id:'walnut',      name:'אגוזים',  cat:'fat',     icon:'🌰', kcal:654, c:14, p:15,  f:65  },
+];
+
+const CAT_META = {
+  carbs:   { he:'פחמימות', icon:'🌾' },
+  protein: { he:'חלבונים', icon:'🍖' },
+  fat:     { he:'שומנים',  icon:'🥑' },
+};
+
+const GOALS = {
+  bulk: {
+    name:'בניית מסה',
+    targets:{ carbs:[50,60], protein:[20,30], fat:[15,25] },
+    minKcal:500,
+    intro:'לבניית מסה צריך עודף קלורי, פחמימות גבוהות לאנרגיה ומספיק חלבון לבניית שריר.',
+  },
+  cut: {
+    name:'חיטוב',
+    targets:{ carbs:[30,40], protein:[35,45], fat:[20,30] },
+    minKcal:400,
+    intro:'בחיטוב שומרים על חלבון גבוה כדי לשמר שריר, מצמצמים פחמימות ומבקרים שומן.',
+  }
+};
+
+/* ---------- State ---------- */
+let currentGoal = 'bulk';
+let plate = []; // array of FOOD objects (duplicates allowed, each with own uid)
+
+/* ---------- Render: Food bank ---------- */
+const bankEl = document.getElementById('bank');
+function renderBank(){
+  bankEl.innerHTML = '';
+  ['carbs','protein','fat'].forEach(cat=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'category';
+    wrap.dataset.cat = cat;
+    wrap.innerHTML = `<h3>${CAT_META[cat].icon} ${CAT_META[cat].he}</h3><div class="foods"></div>`;
+    const grid = wrap.querySelector('.foods');
+    FOODS.filter(f=>f.cat===cat).forEach(f=>{
+      const card = document.createElement('div');
+      card.className = 'food';
+      card.dataset.cat = cat;
+      card.dataset.id = f.id;
+      card.draggable = true;
+      card.innerHTML = `
+        <div class="ico" aria-hidden="true">${f.icon}</div>
+        <div class="nm">${f.name}</div>
+        <div class="kcal">${f.kcal} קק״ל / 100ג׳</div>`;
+      grid.appendChild(card);
+      attachDragSource(card, f);
+    });
+    bankEl.appendChild(wrap);
+  });
+}
+
+/* ---------- Drag & Drop (mouse + touch) ---------- */
+const plateEl = document.getElementById('plate');
+const plateEmpty = document.getElementById('plate-empty');
+
+function attachDragSource(el, food){
+  // HTML5 DnD (desktop)
+  el.addEventListener('dragstart', e=>{
+    el.classList.add('dragging');
+    e.dataTransfer.setData('text/plain', food.id);
+    e.dataTransfer.effectAllowed = 'copy';
+  });
+  el.addEventListener('dragend', ()=> el.classList.remove('dragging'));
+
+  // Touch fallback
+  let ghost=null, holding=false, startX=0, startY=0;
+  el.addEventListener('touchstart', e=>{
+    if(e.touches.length!==1) return;
+    holding = true;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+  }, {passive:true});
+
+  el.addEventListener('touchmove', e=>{
+    if(!holding) return;
+    const t = e.touches[0];
+    if(!ghost){
+      const dx = Math.abs(t.clientX-startX), dy = Math.abs(t.clientY-startY);
+      if(dx<6 && dy<6) return; // ignore tiny moves
+      ghost = el.cloneNode(true);
+      ghost.classList.add('touch-ghost');
+      ghost.style.width = el.offsetWidth+'px';
+      document.body.appendChild(ghost);
+      el.classList.add('dragging');
+    }
+    e.preventDefault();
+    ghost.style.left = t.clientX+'px';
+    ghost.style.top  = t.clientY+'px';
+    const overPlate = pointInside(t.clientX, t.clientY, plateEl);
+    plateEl.classList.toggle('over', overPlate);
+  }, {passive:false});
+
+  el.addEventListener('touchend', e=>{
+    if(!holding) return;
+    holding=false;
+    el.classList.remove('dragging');
+    if(ghost){
+      const t = e.changedTouches[0];
+      if(pointInside(t.clientX, t.clientY, plateEl)) addToPlate(food);
+      ghost.remove(); ghost=null;
+    }
+    plateEl.classList.remove('over');
+  });
+
+  el.addEventListener('touchcancel', ()=>{
+    holding=false;
+    el.classList.remove('dragging');
+    if(ghost){ ghost.remove(); ghost=null; }
+    plateEl.classList.remove('over');
+  });
+}
+
+function pointInside(x,y,el){
+  const r = el.getBoundingClientRect();
+  return x>=r.left && x<=r.right && y>=r.top && y<=r.bottom;
+}
+
+plateEl.addEventListener('dragover', e=>{ e.preventDefault(); plateEl.classList.add('over'); });
+plateEl.addEventListener('dragleave', ()=> plateEl.classList.remove('over'));
+plateEl.addEventListener('drop', e=>{
+  e.preventDefault();
+  plateEl.classList.remove('over');
+  const id = e.dataTransfer.getData('text/plain');
+  const food = FOODS.find(f=>f.id===id);
+  if(food) addToPlate(food);
+});
+
+/* ---------- Plate management ---------- */
+let uidCounter = 0;
+function addToPlate(food){
+  plate.push({ ...food, uid:`${food.id}_${++uidCounter}` });
+  renderPlate();
+  hideFeedback();
+}
+function removeFromPlate(uid){
+  plate = plate.filter(p=>p.uid!==uid);
+  renderPlate();
+  hideFeedback();
+}
+function resetPlate(){
+  plate = [];
+  renderPlate();
+  hideFeedback();
+}
+
+function renderPlate(){
+  // remove old chips
+  plateEl.querySelectorAll('.chip').forEach(c=>c.remove());
+  plateEmpty.style.display = plate.length === 0 ? '' : 'none';
+  plate.forEach(p=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.dataset.cat = p.cat;
+    chip.innerHTML = `<span class="ico">${p.icon}</span><span>${p.name}</span><button class="x" aria-label="הסר">×</button>`;
+    chip.querySelector('.x').addEventListener('click', ()=> removeFromPlate(p.uid));
+    plateEl.appendChild(chip);
+  });
+  updateBars();
+}
+
+/* ---------- Macro math ---------- */
+function computeMacros(){
+  const sum = plate.reduce((a,p)=>{
+    a.kcal += p.kcal; a.c += p.c; a.p += p.p; a.f += p.f; return a;
+  }, {kcal:0,c:0,p:0,f:0});
+  const carbsKcal = sum.c * 4;
+  const protKcal  = sum.p * 4;
+  const fatKcal   = sum.f * 9;
+  const kcalSum = carbsKcal + protKcal + fatKcal;
+  const pct = (k)=> kcalSum > 0 ? (k/kcalSum*100) : 0;
+  return {
+    totalKcal: Math.round(sum.kcal),
+    macroKcal: Math.round(kcalSum),
+    carbsPct: pct(carbsKcal),
+    proteinPct: pct(protKcal),
+    fatPct: pct(fatKcal),
+    categoriesPresent: new Set(plate.map(p=>p.cat)),
+  };
+}
+
+function updateBars(){
+  const m = computeMacros();
+  document.querySelector('[data-fill="carbs"]').style.width   = m.carbsPct.toFixed(1)+'%';
+  document.querySelector('[data-fill="protein"]').style.width = m.proteinPct.toFixed(1)+'%';
+  document.querySelector('[data-fill="fat"]').style.width     = m.fatPct.toFixed(1)+'%';
+  document.querySelector('[data-pct="carbs"]').textContent   = Math.round(m.carbsPct)+'%';
+  document.querySelector('[data-pct="protein"]').textContent = Math.round(m.proteinPct)+'%';
+  document.querySelector('[data-pct="fat"]').textContent     = Math.round(m.fatPct)+'%';
+  document.getElementById('total-kcal').textContent = m.totalKcal;
+}
+
+/* ---------- Goal toggle ---------- */
+function setGoal(g){
+  currentGoal = g;
+  document.querySelectorAll('.goal-btn').forEach(b=> b.classList.toggle('active', b.dataset.goal===g));
+  const t = GOALS[g].targets;
+  document.querySelector('[data-target="carbs"]').textContent   = `יעד: ${t.carbs[0]}–${t.carbs[1]}%`;
+  document.querySelector('[data-target="protein"]').textContent = `יעד: ${t.protein[0]}–${t.protein[1]}%`;
+  document.querySelector('[data-target="fat"]').textContent     = `יעד: ${t.fat[0]}–${t.fat[1]}%`;
+  hideFeedback();
+}
+document.querySelectorAll('.goal-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=> setGoal(btn.dataset.goal));
+});
+
+/* ---------- Check / Feedback ---------- */
+const fbEl = document.getElementById('feedback');
+function hideFeedback(){ fbEl.classList.remove('show','good','bad','warn'); fbEl.innerHTML=''; }
+
+function showFeedback(kind, title, points, intro=''){
+  const iconMap = { good:'✅', bad:'❌', warn:'⚠️' };
+  fbEl.className = `feedback show ${kind}`;
+  fbEl.innerHTML = `
+    <div class="icon">${iconMap[kind]}</div>
+    <div class="body">
+      <strong>${title}</strong>
+      ${intro ? `<div style="font-size:13px;margin-bottom:6px">${intro}</div>` : ''}
+      ${points.length ? `<ul>${points.map(p=>`<li>${p}</li>`).join('')}</ul>` : ''}
+    </div>`;
+}
+
+document.getElementById('check-btn').addEventListener('click', ()=>{
+  if(plate.length === 0){
+    showFeedback('warn','הצלחת ריקה',[ 'גרור לפחות מאכל אחד מכל קטגוריה לפני בדיקה.' ]);
+    return;
+  }
+  const m = computeMacros();
+  const goal = GOALS[currentGoal];
+  const t = goal.targets;
+  const issues = [];
+  const wins = [];
+
+  // category coverage
+  ['carbs','protein','fat'].forEach(cat=>{
+    if(!m.categoriesPresent.has(cat)){
+      issues.push(`חסרה קטגוריה: <b>${CAT_META[cat].he}</b> — ארוחה מאוזנת חייבת לכלול את כל שלוש הקטגוריות.`);
+    }
+  });
+
+  // total kcal
+  if(m.totalKcal < goal.minKcal){
+    issues.push(`סה״כ קלוריות נמוך מדי (${m.totalKcal} קק״ל). ל${goal.name} צריך לפחות ${goal.minKcal} קק״ל בארוחה.`);
+  }
+
+  // macro ranges
+  const checks = [
+    ['carbs',   m.carbsPct,   t.carbs,   'פחמימות'],
+    ['protein', m.proteinPct, t.protein, 'חלבון'],
+    ['fat',     m.fatPct,     t.fat,     'שומן'],
+  ];
+  checks.forEach(([key,val,range,he])=>{
+    const v = Math.round(val);
+    if(val < range[0]){
+      issues.push(`${he} נמוך מהיעד (${v}% מול ${range[0]}–${range[1]}%) — הוסף עוד מאכלים מקטגוריה זו.`);
+    } else if(val > range[1]){
+      issues.push(`${he} גבוה מהיעד (${v}% מול ${range[0]}–${range[1]}%) — הפחת או החלף בפריטים אחרים.`);
+    } else {
+      wins.push(`${he}: ${v}% ✓ (יעד ${range[0]}–${range[1]}%)`);
+    }
+  });
+
+  if(issues.length === 0){
+    showFeedback('good', `מעולה! הצלחת מתאימה למטרת ${goal.name}`, wins, goal.intro);
+  } else {
+    showFeedback('bad', `הצלחת לא מתאימה למטרת ${goal.name}`, issues, goal.intro);
+  }
+});
+
+document.getElementById('reset-btn').addEventListener('click', resetPlate);
+
+/* ---------- Init ---------- */
+renderBank();
+setGoal('bulk');
+updateBars();
+</script>
+</body>
+</html>
