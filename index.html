@@ -6,7 +6,7 @@
 <title>בניית הצלחת — תזונה וספורט</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
 <style>
   :root{
@@ -22,8 +22,8 @@
     --protein-soft:#fee2e2;
     --fat:#10b981;
     --fat-soft:#d1fae5;
-    --accent:#6366f1;
-    --accent-2:#8b5cf6;
+    --accent:#2563eb;
+    --accent-2:#1e40af;
     --good:#16a34a;
     --bad:#dc2626;
     --shadow:0 10px 30px rgba(15,23,42,.12);
@@ -32,8 +32,8 @@
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
-    font-family:'Heebo', system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-    background:linear-gradient(135deg,#eef2ff 0%,#fdf4ff 50%,#ecfeff 100%);
+    font-family:'Rubik',"Segoe UI","Arial Hebrew",Arial,sans-serif;
+    background:#f8fafc;
     color:var(--ink);
     min-height:100vh;
     padding:18px;
@@ -99,7 +99,7 @@
     display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:30px;
     transition:transform .2s, box-shadow .2s;
   }
-  .plate.over{transform:scale(1.02);box-shadow:0 0 0 4px var(--accent), 0 24px 50px rgba(99,102,241,.35), inset 0 0 30px rgba(99,102,241,.08)}
+  .plate.over{transform:scale(1.02);box-shadow:0 0 0 4px var(--accent), 0 24px 50px rgba(37,99,235,.35), inset 0 0 30px rgba(37,99,235,.08)}
   .plate-empty{color:var(--muted);font-size:15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 
   .chip{
@@ -127,7 +127,7 @@
   .bar-row[data-cat="carbs"] .fill{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
   .bar-row[data-cat="protein"] .fill{background:linear-gradient(90deg,#f87171,#ef4444)}
   .bar-row[data-cat="fat"] .fill{background:linear-gradient(90deg,#34d399,#10b981)}
-  .bar .target-zone{position:absolute;top:0;bottom:0;background:rgba(99,102,241,.18);border-right:2px dashed var(--accent);border-left:2px dashed var(--accent)}
+  .bar .target-zone{position:absolute;top:0;bottom:0;background:rgba(37,99,235,.18);border-right:2px dashed var(--accent);border-left:2px dashed var(--accent)}
 
   .totals{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed var(--line);margin-top:6px}
   .kcal-big{font-size:22px;font-weight:800}
@@ -138,7 +138,7 @@
     flex:1;padding:14px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;
     display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s, box-shadow .15s, filter .15s;
   }
-  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px rgba(99,102,241,.4)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.4)}
   .btn-primary:hover{filter:brightness(1.05)}
   .btn-primary:active{transform:translateY(1px)}
   .btn-ghost{background:#f1f5f9;color:var(--ink)}
@@ -162,35 +162,183 @@
     position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%) scale(1.1);
     opacity:.95;filter:drop-shadow(0 8px 20px rgba(15,23,42,.3));
   }
+
+  /* ---- intake screen ---- */
+  .intake-screen{
+    max-width:560px;margin:0 auto;background:var(--card);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;animation:slideIn .3s ease-out;
+  }
+  .intake-head{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;padding:24px}
+  .intake-head h1{margin:0;font-size:22px;font-weight:800}
+  .intake-head p{margin:6px 0 0;font-size:14px;opacity:.92;line-height:1.5}
+  .intake-body{padding:22px}
+  .field{margin-bottom:16px}
+  .field label.lbl{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+  .field input,.field select{
+    width:100%;padding:11px 12px;border:2px solid var(--line);border-radius:12px;
+    font-family:inherit;font-size:15px;background:#f8fafc;color:var(--ink);
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--accent);background:#fff}
+  .seg{display:flex;gap:8px}
+  .seg-opt{
+    flex:1;padding:11px;border:2px solid var(--line);border-radius:12px;
+    cursor:pointer;font-weight:700;font-size:14px;background:#f8fafc;transition:.15s;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .seg-opt input{position:absolute;opacity:0;pointer-events:none}
+  .seg-opt:has(input:checked){border-color:var(--accent);background:#eef2ff;color:var(--accent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .intake-err{
+    color:var(--bad);font-size:13px;font-weight:600;margin:0 0 12px;display:none;
+    background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;padding:8px 10px;
+  }
+  .intake-err.show{display:block}
+  .btn-edit{
+    background:rgba(255,255,255,.18);border:none;color:#fff;font-family:inherit;font-weight:700;
+    font-size:13px;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.15s;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn-edit:hover{background:rgba(255,255,255,.3)}
+  .plan-summary{
+    font-size:13px;opacity:.96;margin-top:8px;line-height:1.6;
+    background:rgba(255,255,255,.12);padding:8px 12px;border-radius:10px;display:inline-block;
+  }
+  .plan-summary b{font-weight:800}
+
+  /* ---- lucide inline icons ---- */
+  .btn svg,.goal-btn svg,.panel h2 svg,header.hero h1 svg,.category h3 svg,
+  .seg-opt svg,.btn-edit svg,.intake-head h1 svg{
+    width:1.05em;height:1.05em;stroke-width:2.4;flex-shrink:0;
+  }
+  .feedback .icon svg{width:26px;height:26px}
+  .plate-empty .big-ico svg{width:46px;height:46px;stroke-width:1.5}
+
+  /* ---- coach panel — Klil ---- */
+  .coach{
+    display:flex;gap:12px;align-items:flex-start;width:100%;
+    background:linear-gradient(135deg,#eff6ff,#dbeafe);
+    border:2px solid #bfdbfe;border-radius:14px;padding:12px 14px;
+  }
+  .coach .avatar{
+    width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:center 20%;
+    border:2px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.18);flex-shrink:0;background:#fff;
+  }
+  .coach .coach-body{flex:1;min-width:0}
+  .coach .coach-name{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:3px}
+  .coach-bubble{
+    background:#fff;border:2px solid var(--line);border-radius:12px;border-top-right-radius:2px;
+    padding:8px 11px;font-size:13.5px;line-height:1.55;color:var(--ink);transition:border-color .2s,background .2s;
+  }
+  .coach-bubble.happy{border-color:#86efac;background:#f0fdf4}
+  .coach-bubble.think{border-color:#fcd34d;background:#fffbeb}
+
+  /* ---- step badge ---- */
+  .step-badge{
+    display:inline-block;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);
+    padding:3px 10px;border-radius:999px;vertical-align:middle;margin-right:6px;
+  }
+
+  /* ---- meal kcal target hint ---- */
+  .meal-kcal-target{
+    text-align:center;font-size:12.5px;color:var(--muted);margin-top:4px;
+  }
+  .meal-kcal-target b{color:var(--accent);font-weight:800}
+
+  /* ---- summary screen ---- */
+  .summary-screen{max-width:1200px;margin:0 auto}
+  .meals-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  @media (max-width:760px){.meals-grid{grid-template-columns:1fr}}
+  .meal-card{background:var(--card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .meal-card h3{
+    margin:0 0 10px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;
+  }
+  .meal-card h3 svg{width:18px;height:18px;stroke-width:2.4}
+  .meal-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+  .meal-card .empty-note{color:var(--muted);font-size:13px;font-style:italic}
+  .meal-kcal{
+    margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);
+    font-size:13px;font-weight:700;display:flex;justify-content:space-between;
+  }
+  .meal-kcal .ok{color:var(--good)} .meal-kcal .off{color:var(--bad)}
+  .day-panel{margin-top:16px}
 </style>
 </head>
 <body>
-<div class="app">
+
+<section class="intake-screen" id="intake">
+  <div class="intake-head">
+    <h1 style="display:flex;align-items:center;gap:8px"><i data-lucide="target"></i> בואו נכיר אותך</h1>
+    <p>נחשב את צורכי האנרגיה והמאקרו שלך לפי נתוני DRI, ונתאים את יעדי הצלחת באופן אישי.</p>
+  </div>
+  <div class="intake-body">
+    <div class="field">
+      <label class="lbl">מין</label>
+      <div class="seg">
+        <label class="seg-opt"><input type="radio" name="sex" value="male" checked>זכר</label>
+        <label class="seg-opt"><input type="radio" name="sex" value="female">נקבה</label>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label class="lbl">גיל</label><input type="number" id="in-age" min="14" max="90" placeholder="שנים"></div>
+      <div class="field"><label class="lbl">משקל (ק״ג)</label><input type="number" id="in-weight" min="30" max="250" placeholder="ק״ג"></div>
+    </div>
+    <div class="field"><label class="lbl">גובה (ס״מ)</label><input type="number" id="in-height" min="120" max="220" placeholder="ס״מ"></div>
+    <div class="field">
+      <label class="lbl">רמת פעילות גופנית</label>
+      <select id="in-activity">
+        <option value="sed">יושבני — מעט / ללא פעילות</option>
+        <option value="light">קל — אימון 1–3 פעמים בשבוע</option>
+        <option value="mod" selected>בינוני — אימון 3–5 פעמים בשבוע</option>
+        <option value="active">גבוה — אימון 6–7 פעמים בשבוע</option>
+        <option value="athlete">ספורטאי — אימונים אינטנסיביים יומיים</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="lbl">מה המטרה שלך?</label>
+      <div class="seg">
+        <label class="seg-opt"><input type="radio" name="goal" value="bulk" checked><i data-lucide="dumbbell"></i> בניית מסה</label>
+        <label class="seg-opt"><input type="radio" name="goal" value="cut"><i data-lucide="flame"></i> חיטוב</label>
+      </div>
+    </div>
+    <div class="intake-err" id="intake-err"></div>
+    <button class="btn btn-primary" id="intake-submit" style="width:100%">המשך לבניית הצלחת <i data-lucide="arrow-left"></i></button>
+  </div>
+</section>
+
+<div class="app" id="app" style="display:none">
 
   <header class="hero">
     <div>
-      <h1>🍽️ בניית הצלחת המושלמת</h1>
-      <p>גרור מאכלים אל הצלחת והרכב ארוחה מאוזנת לפי המטרה שלך</p>
+      <h1><i data-lucide="utensils-crossed"></i> <span id="meal-title">ארוחת בוקר</span>
+        <span class="step-badge" id="step-badge">שלב 1/3</span></h1>
+      <p>גרור מאכלים אל הצלחת והרכב את הארוחה לפי היעד</p>
+      <div class="plan-summary" id="plan-summary"></div>
     </div>
-    <div class="goal-toggle" role="tablist" aria-label="בחירת מטרה">
-      <button class="goal-btn active" data-goal="bulk" role="tab">💪 בניית מסה</button>
-      <button class="goal-btn" data-goal="cut" role="tab">🔥 חיטוב</button>
-    </div>
+    <button class="btn-edit" id="edit-data"><i data-lucide="pencil"></i> עריכת נתונים</button>
   </header>
 
   <div class="layout">
 
     <section class="panel">
-      <h2>🛒 מחסן המזון <small>מנה = 100 גרם</small></h2>
+      <h2><i data-lucide="shopping-cart"></i> מחסן המזון <small>מנה = 100 גרם</small></h2>
       <div class="categories" id="bank"></div>
     </section>
 
     <section class="panel">
-      <h2>🍽️ הצלחת שלך</h2>
+      <h2><i data-lucide="utensils-crossed"></i> הצלחת שלך</h2>
       <div class="plate-wrap">
+
+        <div class="coach" id="coach">
+          <img class="avatar" id="coach-avatar" alt="כליל">
+          <div class="coach-body">
+            <div class="coach-name">כליל · המאמנת שלך</div>
+            <div class="coach-bubble" id="coach-bubble">היי, אני כליל. מלאו את הפרטים ונתחיל לבנות צלחת מאוזנת.</div>
+          </div>
+        </div>
+
         <div class="plate" id="plate" aria-label="אזור הצלחת — שחרר כאן">
           <div class="plate-empty" id="plate-empty">
-            <div style="font-size:42px">🍽️</div>
+            <div class="big-ico"><i data-lucide="utensils"></i></div>
             <div>הצלחת ריקה — גרור מאכלים אל כאן</div>
           </div>
         </div>
@@ -209,14 +357,19 @@
             <div class="bar"><div class="fill" data-fill="fat"></div></div>
           </div>
           <div class="totals">
-            <span style="color:var(--muted);font-size:13px">סה״כ קלוריות בצלחת</span>
+            <span style="color:var(--muted);font-size:13px">סה״כ קלוריות בארוחה</span>
             <span class="kcal-big"><span id="total-kcal">0</span> <small>קק״ל</small></span>
           </div>
         </div>
+        <div class="meal-kcal-target" id="meal-kcal-target"></div>
 
         <div class="actions">
-          <button class="btn btn-primary" id="check-btn">✅ בדיקה</button>
-          <button class="btn btn-ghost" id="reset-btn">🔄 איפוס</button>
+          <button class="btn btn-ghost" id="back-btn"><i data-lucide="arrow-right"></i> חזרה</button>
+          <button class="btn btn-primary" id="check-btn"><i data-lucide="check-circle"></i> בדיקה</button>
+          <button class="btn btn-primary" id="next-btn">המשך <i data-lucide="arrow-left"></i></button>
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" id="reset-btn"><i data-lucide="rotate-ccw"></i> איפוס הארוחה</button>
         </div>
 
         <div class="feedback" id="feedback" role="status"></div>
@@ -226,47 +379,135 @@
   </div>
 </div>
 
+<section class="summary-screen" id="summary" style="display:none">
+  <header class="hero">
+    <div>
+      <h1><i data-lucide="clipboard-list"></i> סיכום התפריט היומי</h1>
+      <p>השוואת התפריט שהרכבת ליעד ה-DRI האישי שלך</p>
+      <div class="plan-summary" id="plan-summary-2"></div>
+    </div>
+    <button class="btn-edit" id="summary-edit"><i data-lucide="pencil"></i> עריכת נתונים</button>
+  </header>
+
+  <div class="meals-grid" id="meals-grid"></div>
+
+  <section class="panel day-panel">
+    <h2><i data-lucide="bar-chart-3"></i> סיכום יומי מול היעד</h2>
+    <div class="coach">
+      <img class="avatar" id="coach2-avatar" alt="כליל">
+      <div class="coach-body">
+        <div class="coach-name">כליל · המאמנת שלך</div>
+        <div class="coach-bubble" id="coach2-bubble"></div>
+      </div>
+    </div>
+    <div class="bars" id="day-bars" style="margin-top:14px">
+      <div class="bar-row" data-cat="carbs">
+        <div class="bar-head"><span>פחמימות <span id="d-pct-carbs">0%</span></span><span class="target" id="d-tgt-carbs"></span></div>
+        <div class="bar"><div class="fill" id="d-fill-carbs"></div></div>
+      </div>
+      <div class="bar-row" data-cat="protein">
+        <div class="bar-head"><span>חלבון <span id="d-pct-protein">0%</span></span><span class="target" id="d-tgt-protein"></span></div>
+        <div class="bar"><div class="fill" id="d-fill-protein"></div></div>
+      </div>
+      <div class="bar-row" data-cat="fat">
+        <div class="bar-head"><span>שומן <span id="d-pct-fat">0%</span></span><span class="target" id="d-tgt-fat"></span></div>
+        <div class="bar"><div class="fill" id="d-fill-fat"></div></div>
+      </div>
+      <div class="totals">
+        <span style="color:var(--muted);font-size:13px">סה״כ קלוריות יומי</span>
+        <span class="kcal-big"><span id="day-kcal">0</span> <small>קק״ל</small></span>
+      </div>
+    </div>
+    <div class="feedback" id="feedback2" role="status"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" id="summary-back"><i data-lucide="arrow-right"></i> חזרה לעריכת ארוחת ערב</button>
+      <button class="btn btn-primary" id="restart-btn"><i data-lucide="rotate-ccw"></i> התחל מחדש</button>
+    </div>
+  </section>
+</section>
+
 <script>
 /* ---------- Data ---------- */
 const FOODS = [
   // carbs (per 100g cooked unless noted)
-  { id:'rice',        name:'אורז',     cat:'carbs',   icon:'🍚', kcal:130, c:28, p:3,   f:0.3 },
-  { id:'sweetpotato', name:'בטטה',    cat:'carbs',   icon:'🍠', kcal:86,  c:20, p:1.6, f:0.1 },
-  { id:'pasta',       name:'פסטה',    cat:'carbs',   icon:'🍝', kcal:131, c:25, p:5,   f:1.1 },
+  { id:'rice',        name:'אורז',          cat:'carbs',   icon:'🍚', kcal:130, c:28,  p:3,    f:0.3 },
+  { id:'sweetpotato', name:'בטטה',          cat:'carbs',   icon:'🍠', kcal:86,  c:20,  p:1.6,  f:0.1 },
+  { id:'pasta',       name:'פסטה',          cat:'carbs',   icon:'🍝', kcal:131, c:25,  p:5,    f:1.1 },
+  { id:'bread',       name:'לחם מלא',       cat:'carbs',   icon:'🍞', kcal:247, c:41,  p:13,   f:3.4 },
+  { id:'oats',        name:'שיבולת שועל',   cat:'carbs',   icon:'🥣', kcal:389, c:66,  p:17,   f:7   },
+  { id:'potato',      name:'תפוח אדמה',     cat:'carbs',   icon:'🥔', kcal:77,  c:17,  p:2,    f:0.1 },
+  { id:'corn',        name:'תירס',          cat:'carbs',   icon:'🌽', kcal:96,  c:21,  p:3.4,  f:1.5 },
+  { id:'banana',      name:'בננה',          cat:'carbs',   icon:'🍌', kcal:89,  c:23,  p:1.1,  f:0.3 },
 
-  { id:'chicken',     name:'חזה עוף',  cat:'protein', icon:'🍗', kcal:165, c:0,  p:31,  f:3.6 },
-  { id:'tofu',        name:'טופו',    cat:'protein', icon:'🧈', kcal:76,  c:1.9,p:8,   f:4.8 },
-  { id:'salmon',      name:'סלמון',   cat:'protein', icon:'🐟', kcal:208, c:0,  p:20,  f:13  },
+  { id:'chicken',     name:'חזה עוף',       cat:'protein', icon:'🍗', kcal:165, c:0,   p:31,   f:3.6 },
+  { id:'tofu',        name:'טופו',          cat:'protein', icon:'🧈', kcal:76,  c:1.9, p:8,    f:4.8 },
+  { id:'salmon',      name:'סלמון',         cat:'protein', icon:'🐟', kcal:208, c:0,   p:20,   f:13  },
+  { id:'egg',         name:'ביצה',          cat:'protein', icon:'🥚', kcal:155, c:1.1, p:13,   f:11  },
+  { id:'tuna',        name:'טונה',          cat:'protein', icon:'🥫', kcal:132, c:0,   p:28,   f:1   },
+  { id:'beef',        name:'בקר רזה',       cat:'protein', icon:'🥩', kcal:250, c:0,   p:26,   f:15  },
+  { id:'yogurt',      name:'יוגורט יווני',  cat:'protein', icon:'🥛', kcal:59,  c:3.6, p:10,   f:0.4 },
+  { id:'lentils',     name:'עדשים',         cat:'protein', icon:'🫘', kcal:116, c:20,  p:9,    f:0.4 },
 
-  { id:'avocado',     name:'אבוקדו',  cat:'fat',     icon:'🥑', kcal:160, c:9,  p:2,   f:15  },
-  { id:'oil',         name:'שמן זית',  cat:'fat',     icon:'🫒', kcal:884, c:0,  p:0,   f:100 },
-  { id:'walnut',      name:'אגוזים',  cat:'fat',     icon:'🌰', kcal:654, c:14, p:15,  f:65  },
+  { id:'avocado',     name:'אבוקדו',        cat:'fat',     icon:'🥑', kcal:160, c:9,   p:2,    f:15  },
+  { id:'oil',         name:'שמן זית',       cat:'fat',     icon:'🫒', kcal:884, c:0,   p:0,    f:100 },
+  { id:'walnut',      name:'אגוזי מלך',     cat:'fat',     icon:'🌰', kcal:654, c:14,  p:15,   f:65  },
+  { id:'almond',      name:'שקדים',         cat:'fat',     icon:'🥜', kcal:579, c:22,  p:21,   f:50  },
+  { id:'peanutbtr',   name:'חמאת בוטנים',   cat:'fat',     icon:'🫙', kcal:588, c:20,  p:25,   f:50  },
+  { id:'tahini',      name:'טחינה',         cat:'fat',     icon:'🧆', kcal:595, c:21,  p:17,   f:54  },
+  { id:'feta',        name:'גבינת פטה',     cat:'fat',     icon:'🧀', kcal:264, c:4,   p:14,   f:21  },
+  { id:'chia',        name:'זרעי צ׳יה',     cat:'fat',     icon:'🥄', kcal:486, c:42,  p:17,   f:31  },
 ];
 
 const CAT_META = {
-  carbs:   { he:'פחמימות', icon:'🌾' },
-  protein: { he:'חלבונים', icon:'🍖' },
-  fat:     { he:'שומנים',  icon:'🥑' },
+  carbs:   { he:'פחמימות', icon:'wheat' },
+  protein: { he:'חלבונים', icon:'drumstick' },
+  fat:     { he:'שומנים',  icon:'droplet' },
 };
 
-const GOALS = {
-  bulk: {
-    name:'בניית מסה',
-    targets:{ carbs:[50,60], protein:[20,30], fat:[15,25] },
-    minKcal:500,
-    intro:'לבניית מסה צריך עודף קלורי, פחמימות גבוהות לאנרגיה ומספיק חלבון לבניית שריר.',
-  },
-  cut: {
-    name:'חיטוב',
-    targets:{ carbs:[30,40], protein:[35,45], fat:[20,30] },
-    minKcal:400,
-    intro:'בחיטוב שומרים על חלבון גבוה כדי לשמר שריר, מצמצמים פחמימות ומבקרים שומן.',
-  }
+const GOAL_INTRO = {
+  bulk:'לבניית מסה צריך עודף קלורי, פחמימות גבוהות לאנרגיה וחלבון מספק לבניית שריר.',
+  cut :'בחיטוב שומרים על חלבון גבוה כדי לשמר שריר, מצמצמים פחמימות ומבקרים שומן.',
+};
+const ACTIVITY = { sed:1.2, light:1.375, mod:1.55, active:1.725, athlete:1.9 };
+
+/* ---------- Meals ---------- */
+const STEPS = ['breakfast','lunch','dinner'];
+const MEAL_META = {
+  breakfast:{ he:'ארוחת בוקר',   share:0.25, icon:'sunrise' },
+  lunch:    { he:'ארוחת צהריים', share:0.40, icon:'sun' },
+  dinner:   { he:'ארוחת ערב',    share:0.35, icon:'moon' },
 };
 
 /* ---------- State ---------- */
 let currentGoal = 'bulk';
-let plate = []; // array of FOOD objects (duplicates allowed, each with own uid)
+let userData = null; // {sex,age,weight,height,activity}
+let meals = { breakfast:[], lunch:[], dinner:[] };
+let currentStep = 0;            // 0..2
+let plate = meals.breakfast;    // points to the current meal's food array
+
+/* ---------- DRI / macro plan ---------- */
+// BMR — Mifflin-St Jeor. TDEE = BMR × activity. Macro targets personalized.
+function computePlan(goal){
+  const u = userData;
+  const bmr = u.sex==='male'
+    ? 10*u.weight + 6.25*u.height - 5*u.age + 5
+    : 10*u.weight + 6.25*u.height - 5*u.age - 161;
+  const tdee = bmr * ACTIVITY[u.activity];
+  const dailyKcal = Math.round(goal==='bulk' ? tdee*1.12 : tdee*0.82);
+  // protein g per kg bodyweight (sports DRI range)
+  const proteinG = Math.round(u.weight * (goal==='bulk' ? 1.8 : 2.2));
+  let proteinPct = Math.round(proteinG*4 / dailyKcal * 100);
+  let fatPct = 25;                       // ~0.8-1 g/kg, fixed share
+  let carbsPct = 100 - proteinPct - fatPct;
+  const range = (c,w)=>[Math.max(5,Math.round(c-w)), Math.round(c+w)];
+  return {
+    name: goal==='bulk' ? 'בניית מסה' : 'חיטוב',
+    targets:{ carbs:range(carbsPct,6), protein:range(proteinPct,6), fat:range(fatPct,6) },
+    minKcal: Math.round(dailyKcal/3),    // one meal ≈ third of daily target
+    intro: GOAL_INTRO[goal],
+    dailyKcal, proteinG, tdee:Math.round(tdee),
+  };
+}
 
 /* ---------- Render: Food bank ---------- */
 const bankEl = document.getElementById('bank');
@@ -276,7 +517,7 @@ function renderBank(){
     const wrap = document.createElement('div');
     wrap.className = 'category';
     wrap.dataset.cat = cat;
-    wrap.innerHTML = `<h3>${CAT_META[cat].icon} ${CAT_META[cat].he}</h3><div class="foods"></div>`;
+    wrap.innerHTML = `<h3><i data-lucide="${CAT_META[cat].icon}"></i> ${CAT_META[cat].he}</h3><div class="foods"></div>`;
     const grid = wrap.querySelector('.foods');
     FOODS.filter(f=>f.cat===cat).forEach(f=>{
       const card = document.createElement('div');
@@ -293,6 +534,12 @@ function renderBank(){
     });
     bankEl.appendChild(wrap);
   });
+  refreshIcons();
+}
+
+/* render any new <i data-lucide> nodes into SVGs */
+function refreshIcons(){
+  if(window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
 }
 
 /* ---------- Drag & Drop (mouse + touch) ---------- */
@@ -378,12 +625,13 @@ function addToPlate(food){
   hideFeedback();
 }
 function removeFromPlate(uid){
-  plate = plate.filter(p=>p.uid!==uid);
+  const i = plate.findIndex(p=>p.uid===uid);
+  if(i>-1) plate.splice(i,1);
   renderPlate();
   hideFeedback();
 }
 function resetPlate(){
-  plate = [];
+  plate.length = 0;
   renderPlate();
   hideFeedback();
 }
@@ -404,8 +652,9 @@ function renderPlate(){
 }
 
 /* ---------- Macro math ---------- */
-function computeMacros(){
-  const sum = plate.reduce((a,p)=>{
+function computeMacros(arr){
+  const list = arr || plate;
+  const sum = list.reduce((a,p)=>{
     a.kcal += p.kcal; a.c += p.c; a.p += p.p; a.f += p.f; return a;
   }, {kcal:0,c:0,p:0,f:0});
   const carbsKcal = sum.c * 4;
@@ -419,7 +668,7 @@ function computeMacros(){
     carbsPct: pct(carbsKcal),
     proteinPct: pct(protKcal),
     fatPct: pct(fatKcal),
-    categoriesPresent: new Set(plate.map(p=>p.cat)),
+    categoriesPresent: new Set(list.map(p=>p.cat)),
   };
 }
 
@@ -437,40 +686,41 @@ function updateBars(){
 /* ---------- Goal toggle ---------- */
 function setGoal(g){
   currentGoal = g;
-  document.querySelectorAll('.goal-btn').forEach(b=> b.classList.toggle('active', b.dataset.goal===g));
-  const t = GOALS[g].targets;
+  const plan = computePlan(g);
+  const t = plan.targets;
   document.querySelector('[data-target="carbs"]').textContent   = `יעד: ${t.carbs[0]}–${t.carbs[1]}%`;
   document.querySelector('[data-target="protein"]').textContent = `יעד: ${t.protein[0]}–${t.protein[1]}%`;
   document.querySelector('[data-target="fat"]').textContent     = `יעד: ${t.fat[0]}–${t.fat[1]}%`;
+  document.getElementById('plan-summary').innerHTML =
+    `יעד יומי: <b>${plan.dailyKcal}</b> קק״ל · חלבון: <b>${plan.proteinG}</b> ג׳ · מינ׳ לארוחה: <b>${plan.minKcal}</b> קק״ל`;
+  updateCoach('neutral', COACH_TIP[g]);
   hideFeedback();
 }
-document.querySelectorAll('.goal-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=> setGoal(btn.dataset.goal));
-});
-
 /* ---------- Check / Feedback ---------- */
 const fbEl = document.getElementById('feedback');
 function hideFeedback(){ fbEl.classList.remove('show','good','bad','warn'); fbEl.innerHTML=''; }
 
 function showFeedback(kind, title, points, intro=''){
-  const iconMap = { good:'✅', bad:'❌', warn:'⚠️' };
+  const iconMap = { good:'check-circle', bad:'x-circle', warn:'alert-triangle' };
   fbEl.className = `feedback show ${kind}`;
   fbEl.innerHTML = `
-    <div class="icon">${iconMap[kind]}</div>
+    <div class="icon"><i data-lucide="${iconMap[kind]}"></i></div>
     <div class="body">
       <strong>${title}</strong>
       ${intro ? `<div style="font-size:13px;margin-bottom:6px">${intro}</div>` : ''}
       ${points.length ? `<ul>${points.map(p=>`<li>${p}</li>`).join('')}</ul>` : ''}
     </div>`;
+  refreshIcons();
 }
 
 document.getElementById('check-btn').addEventListener('click', ()=>{
   if(plate.length === 0){
     showFeedback('warn','הצלחת ריקה',[ 'גרור לפחות מאכל אחד מכל קטגוריה לפני בדיקה.' ]);
+    updateCoach('neutral','גרור מאכלים אל הצלחת כדי שנתחיל.');
     return;
   }
   const m = computeMacros();
-  const goal = GOALS[currentGoal];
+  const goal = computePlan(currentGoal);
   const t = goal.targets;
   const issues = [];
   const wins = [];
@@ -482,9 +732,16 @@ document.getElementById('check-btn').addEventListener('click', ()=>{
     }
   });
 
-  // total kcal
-  if(m.totalKcal < goal.minKcal){
-    issues.push(`סה״כ קלוריות נמוך מדי (${m.totalKcal} קק״ל). ל${goal.name} צריך לפחות ${goal.minKcal} קק״ל בארוחה.`);
+  // meal kcal vs personalized meal target (±15%)
+  const meta = MEAL_META[STEPS[currentStep]];
+  const mealKcal = Math.round(goal.dailyKcal * meta.share);
+  const lowK = Math.round(mealKcal*0.85), highK = Math.round(mealKcal*1.15);
+  if(m.totalKcal < lowK){
+    issues.push(`קלוריות נמוכות מדי (${m.totalKcal} קק״ל). היעד ל${meta.he} הוא כ-${mealKcal} קק״ל — הוסף עוד מאכלים.`);
+  } else if(m.totalKcal > highK){
+    issues.push(`קלוריות גבוהות מדי (${m.totalKcal} קק״ל). היעד ל${meta.he} הוא כ-${mealKcal} קק״ל — הפחת מאכלים.`);
+  } else {
+    wins.push(`קלוריות: ${m.totalKcal} קק״ל ✓ (יעד כ-${mealKcal})`);
   }
 
   // macro ranges
@@ -505,18 +762,216 @@ document.getElementById('check-btn').addEventListener('click', ()=>{
   });
 
   if(issues.length === 0){
-    showFeedback('good', `מעולה! הצלחת מתאימה למטרת ${goal.name}`, wins, goal.intro);
+    showFeedback('good', `מעולה! ${meta.he} מתאימה למטרת ${goal.name}`, wins, goal.intro);
+    updateCoach('happy',`${meta.he} מאוזנת בדיוק. אפשר להמשיך לארוחה הבאה.`);
   } else {
-    showFeedback('bad', `הצלחת לא מתאימה למטרת ${goal.name}`, issues, goal.intro);
+    showFeedback('bad', `${meta.he} עדיין לא מתאימה למטרת ${goal.name}`, issues, goal.intro);
+    updateCoach('think','כמעט שם. בדוק את ההערות שסימנתי ונסה שוב.');
   }
 });
 
 document.getElementById('reset-btn').addEventListener('click', resetPlate);
 
+/* ---------- Coach — Klil ---------- */
+const KLIL_AVATAR = "data:image/jpeg;base64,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";
+const coachBubbleEl = document.getElementById('coach-bubble');
+document.getElementById('coach-avatar').src = KLIL_AVATAR;
+
+const COACH_TIP = {
+  bulk:'בחרת בניית מסה — נרכיב צלחת עם פחמימות איכותיות וחלבון מספק לבניית שריר.',
+  cut :'מטרת חיטוב — נשים דגש על חלבון גבוה ופחמימות מבוקרות כדי לשמר שריר.',
+};
+
+// mood: 'neutral' | 'happy' | 'think'
+function updateCoach(mood, text){
+  coachBubbleEl.className = 'coach-bubble' + (mood === 'neutral' ? '' : ' ' + mood);
+  coachBubbleEl.textContent = text;
+}
+
+/* ---------- Intake screen ---------- */
+const intakeEl = document.getElementById('intake');
+const appEl    = document.getElementById('app');
+const errEl    = document.getElementById('intake-err');
+
+function showError(msg){ errEl.textContent = msg; errEl.classList.add('show'); }
+
+function submitIntake(){
+  const sex      = document.querySelector('input[name="sex"]:checked').value;
+  const goal     = document.querySelector('input[name="goal"]:checked').value;
+  const age      = parseInt(document.getElementById('in-age').value,10);
+  const weight   = parseFloat(document.getElementById('in-weight').value);
+  const height   = parseFloat(document.getElementById('in-height').value);
+  const activity = document.getElementById('in-activity').value;
+
+  if(!age || age<14 || age>90)        return showError('הכנס גיל תקין (14–90).');
+  if(!weight || weight<30 || weight>250) return showError('הכנס משקל תקין (30–250 ק״ג).');
+  if(!height || height<120 || height>220) return showError('הכנס גובה תקין (120–220 ס״מ).');
+
+  errEl.classList.remove('show');
+  userData = { sex, age, weight, height, activity };
+  currentGoal = goal;
+  meals = { breakfast:[], lunch:[], dinner:[] };
+  intakeEl.style.display = 'none';
+  summaryEl.style.display = 'none';
+  appEl.style.display = '';
+  setGoal(goal);
+  goToStep(0);
+}
+
+document.getElementById('intake-submit').addEventListener('click', submitIntake);
+document.getElementById('edit-data').addEventListener('click', ()=>{
+  appEl.style.display = 'none';
+  intakeEl.style.display = '';
+});
+
+/* ---------- Meal navigation ---------- */
+const summaryEl  = document.getElementById('summary');
+const mealTitleEl = document.getElementById('meal-title');
+const stepBadgeEl = document.getElementById('step-badge');
+const backBtn = document.getElementById('back-btn');
+const nextBtn = document.getElementById('next-btn');
+
+function setMealUI(){
+  const key  = STEPS[currentStep];
+  const meta = MEAL_META[key];
+  const plan = computePlan(currentGoal);
+  const mealKcal = Math.round(plan.dailyKcal * meta.share);
+  mealTitleEl.textContent = meta.he;
+  stepBadgeEl.textContent = `שלב ${currentStep+1}/3`;
+  document.getElementById('meal-kcal-target').innerHTML =
+    `יעד קלורי ל${meta.he}: <b>${mealKcal}</b> קק״ל (${Math.round(meta.share*100)}% מהיעד היומי)`;
+  const t = plan.targets;
+  document.querySelector('[data-target="carbs"]').textContent   = `יעד: ${t.carbs[0]}–${t.carbs[1]}%`;
+  document.querySelector('[data-target="protein"]').textContent = `יעד: ${t.protein[0]}–${t.protein[1]}%`;
+  document.querySelector('[data-target="fat"]').textContent     = `יעד: ${t.fat[0]}–${t.fat[1]}%`;
+  backBtn.style.display = currentStep===0 ? 'none' : '';
+  nextBtn.innerHTML = (currentStep<2 ? 'המשך' : 'לסיכום') + ' <i data-lucide="arrow-left"></i>';
+}
+
+function goToStep(i){
+  currentStep = i;
+  plate = meals[STEPS[i]];
+  setMealUI();
+  renderPlate();
+  hideFeedback();
+  const meta = MEAL_META[STEPS[i]];
+  updateCoach('neutral', `${meta.he} — הרכב ארוחה מאוזנת לפי היעד. בסיום לחץ "המשך".`);
+  refreshIcons();
+  window.scrollTo(0,0);
+}
+function nextStep(){ currentStep<2 ? goToStep(currentStep+1) : showSummary(); }
+function prevStep(){ if(currentStep>0) goToStep(currentStep-1); }
+
+nextBtn.addEventListener('click', nextStep);
+backBtn.addEventListener('click', prevStep);
+
+/* ---------- Summary ---------- */
+const fb2El = document.getElementById('feedback2');
+const coach2Bubble = document.getElementById('coach2-bubble');
+document.getElementById('coach2-avatar').src = KLIL_AVATAR;
+
+function showSummary(){
+  appEl.style.display = 'none';
+  summaryEl.style.display = '';
+  renderSummary();
+  window.scrollTo(0,0);
+}
+
+function renderSummary(){
+  const plan = computePlan(currentGoal);
+  document.getElementById('plan-summary-2').innerHTML =
+    `יעד יומי: <b>${plan.dailyKcal}</b> קק״ל · חלבון: <b>${plan.proteinG}</b> ג׳ · מטרה: <b>${plan.name}</b>`;
+
+  document.getElementById('meals-grid').innerHTML = STEPS.map(key=>{
+    const arr = meals[key], meta = MEAL_META[key];
+    const mm = computeMacros(arr);
+    const tgt = Math.round(plan.dailyKcal*meta.share);
+    const within = arr.length && mm.totalKcal>=tgt*0.85 && mm.totalKcal<=tgt*1.15;
+    const chips = arr.length
+      ? arr.map(f=>`<span class="chip" data-cat="${f.cat}"><span class="ico">${f.icon}</span><span>${f.name}</span></span>`).join('')
+      : '<span class="empty-note">לא נבחרו מאכלים</span>';
+    return `<div class="meal-card">
+      <h3><i data-lucide="${meta.icon}"></i> ${meta.he}</h3>
+      <div class="meal-chips">${chips}</div>
+      <div class="meal-kcal"><span>${mm.totalKcal} / ${tgt} קק״ל</span>
+        <span class="${within?'ok':'off'}">${within?'בטווח':'מחוץ לטווח'}</span></div>
+    </div>`;
+  }).join('');
+
+  const all = [...meals.breakfast,...meals.lunch,...meals.dinner];
+  const m = computeMacros(all);
+  const t = plan.targets;
+  const setBar = (cat,pct,rng)=>{
+    document.getElementById('d-fill-'+cat).style.width = pct.toFixed(1)+'%';
+    document.getElementById('d-pct-'+cat).textContent  = Math.round(pct)+'%';
+    document.getElementById('d-tgt-'+cat).textContent  = `יעד: ${rng[0]}–${rng[1]}%`;
+  };
+  setBar('carbs',m.carbsPct,t.carbs);
+  setBar('protein',m.proteinPct,t.protein);
+  setBar('fat',m.fatPct,t.fat);
+  document.getElementById('day-kcal').textContent = m.totalKcal;
+
+  const issues=[], wins=[];
+  const kLow=Math.round(plan.dailyKcal*0.9), kHigh=Math.round(plan.dailyKcal*1.1);
+  if(all.length){
+    if(m.totalKcal<kLow) issues.push(`סה״כ קלוריות נמוך מהיעד היומי (${m.totalKcal} מול כ-${plan.dailyKcal} קק״ל).`);
+    else if(m.totalKcal>kHigh) issues.push(`סה״כ קלוריות גבוה מהיעד היומי (${m.totalKcal} מול כ-${plan.dailyKcal} קק״ל).`);
+    else wins.push(`קלוריות יומיות: ${m.totalKcal} ✓ (יעד כ-${plan.dailyKcal})`);
+    [['carbs',m.carbsPct,t.carbs,'פחמימות'],['protein',m.proteinPct,t.protein,'חלבון'],['fat',m.fatPct,t.fat,'שומן']]
+      .forEach(([k,v,r,he])=>{
+        const vv=Math.round(v);
+        if(v<r[0]) issues.push(`${he} נמוך מהיעד היומי (${vv}% מול ${r[0]}–${r[1]}%).`);
+        else if(v>r[1]) issues.push(`${he} גבוה מהיעד היומי (${vv}% מול ${r[0]}–${r[1]}%).`);
+        else wins.push(`${he}: ${vv}% ✓ (יעד ${r[0]}–${r[1]}%)`);
+      });
+  }
+
+  const iconMap={good:'check-circle',bad:'x-circle',warn:'alert-triangle'};
+  let kind,title,points;
+  if(all.length===0){ kind='warn'; title='התפריט ריק'; points=['חזור לארוחות והרכב תפריט יומי.']; }
+  else if(issues.length===0){ kind='good'; title=`מצוין! התפריט היומי מתאים למטרת ${plan.name}`; points=wins; }
+  else { kind='bad'; title='התפריט היומי עדיין לא עומד ביעד'; points=issues; }
+  fb2El.className = `feedback show ${kind}`;
+  fb2El.innerHTML = `<div class="icon"><i data-lucide="${iconMap[kind]}"></i></div>
+    <div class="body"><strong>${title}</strong>
+    ${points.length?`<ul>${points.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}</div>`;
+
+  if(kind==='good'){
+    coach2Bubble.className='coach-bubble happy';
+    coach2Bubble.textContent='כל הכבוד! הרכבת תפריט יומי מאוזן שתואם את המטרה והנתונים האישיים שלך.';
+  } else if(kind==='warn'){
+    coach2Bubble.className='coach-bubble';
+    coach2Bubble.textContent='עדיין לא בחרת מאכלים. חזור לארוחות והרכב תפריט מלא.';
+  } else {
+    coach2Bubble.className='coach-bubble think';
+    coach2Bubble.textContent='קרוב! חזור לארוחות, תקן לפי ההערות, והתפריט היומי יתאזן.';
+  }
+  refreshIcons();
+}
+
+document.getElementById('summary-back').addEventListener('click', ()=>{
+  summaryEl.style.display='none';
+  appEl.style.display='';
+  goToStep(2);
+});
+document.getElementById('restart-btn').addEventListener('click', ()=>{
+  meals={breakfast:[],lunch:[],dinner:[]};
+  summaryEl.style.display='none';
+  appEl.style.display='none';
+  intakeEl.style.display='';
+  window.scrollTo(0,0);
+});
+document.getElementById('summary-edit').addEventListener('click', ()=>{
+  summaryEl.style.display='none';
+  appEl.style.display='none';
+  intakeEl.style.display='';
+  window.scrollTo(0,0);
+});
+
 /* ---------- Init ---------- */
 renderBank();
-setGoal('bulk');
 updateBars();
+refreshIcons();
 </script>
 </body>
 </html>
