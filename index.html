@@ -22,8 +22,8 @@
     --protein-soft:#fee2e2;
     --fat:#10b981;
     --fat-soft:#d1fae5;
-    --accent:#2563eb;
-    --accent-2:#1e40af;
+    --accent:#008c8f;
+    --accent-2:#005e60;
     --good:#16a34a;
     --bad:#dc2626;
     --shadow:0 10px 30px rgba(15,23,42,.12);
@@ -99,7 +99,7 @@
     display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:30px;
     transition:transform .2s, box-shadow .2s;
   }
-  .plate.over{transform:scale(1.02);box-shadow:0 0 0 4px var(--accent), 0 24px 50px rgba(37,99,235,.35), inset 0 0 30px rgba(37,99,235,.08)}
+  .plate.over{transform:scale(1.02);box-shadow:0 0 0 4px var(--accent), 0 24px 50px rgba(0,140,143,.35), inset 0 0 30px rgba(0,140,143,.08)}
   .plate-empty{color:var(--muted);font-size:15px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
 
   .chip{
@@ -127,7 +127,7 @@
   .bar-row[data-cat="carbs"] .fill{background:linear-gradient(90deg,#fbbf24,#f59e0b)}
   .bar-row[data-cat="protein"] .fill{background:linear-gradient(90deg,#f87171,#ef4444)}
   .bar-row[data-cat="fat"] .fill{background:linear-gradient(90deg,#34d399,#10b981)}
-  .bar .target-zone{position:absolute;top:0;bottom:0;background:rgba(37,99,235,.18);border-right:2px dashed var(--accent);border-left:2px dashed var(--accent)}
+  .bar .target-zone{position:absolute;top:0;bottom:0;background:rgba(0,140,143,.18);border-right:2px dashed var(--accent);border-left:2px dashed var(--accent)}
 
   .totals{display:flex;justify-content:space-between;align-items:center;padding-top:8px;border-top:1px dashed var(--line);margin-top:6px}
   .kcal-big{font-size:22px;font-weight:800}
@@ -138,7 +138,7 @@
     flex:1;padding:14px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:15px;
     display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s, box-shadow .15s, filter .15s;
   }
-  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.4)}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 6px 18px rgba(0,140,143,.4)}
   .btn-primary:hover{filter:brightness(1.05)}
   .btn-primary:active{transform:translateY(1px)}
   .btn-ghost{background:#f1f5f9;color:var(--ink)}
@@ -186,7 +186,7 @@
     display:flex;align-items:center;justify-content:center;gap:6px;
   }
   .seg-opt input{position:absolute;opacity:0;pointer-events:none}
-  .seg-opt:has(input:checked){border-color:var(--accent);background:#eef2ff;color:var(--accent)}
+  .seg-opt:has(input:checked){border-color:var(--accent);background:#e6f7f7;color:var(--accent)}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .intake-err{
     color:var(--bad);font-size:13px;font-weight:600;margin:0 0 12px;display:none;
@@ -216,8 +216,8 @@
   /* ---- coach panel — Klil ---- */
   .coach{
     display:flex;gap:12px;align-items:flex-start;width:100%;
-    background:linear-gradient(135deg,#eff6ff,#dbeafe);
-    border:2px solid #bfdbfe;border-radius:14px;padding:12px 14px;
+    background:linear-gradient(135deg,#e6f7f7,#c2e8e8);
+    border:2px solid #a5d8d9;border-radius:14px;padding:12px 14px;
   }
   .coach .avatar{
     width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:center 20%;
