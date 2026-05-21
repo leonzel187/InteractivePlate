@@ -320,7 +320,7 @@
   <div class="layout">
 
     <section class="panel">
-      <h2><i data-lucide="shopping-cart"></i> מחסן המזון <small>מנה = 100 גרם</small></h2>
+      <h2><i data-lucide="shopping-cart"></i> מחסן המזון <small>מנה ריאלית לכל מאכל</small></h2>
       <div class="categories" id="bank"></div>
     </section>
 
@@ -428,34 +428,37 @@
 
 <script>
 /* ---------- Data ---------- */
+// Macros per 100g. `serving` = realistic single portion in grams.
 const FOODS = [
-  // carbs (per 100g cooked unless noted)
-  { id:'rice',        name:'אורז',          cat:'carbs',   icon:'🍚', kcal:130, c:28,  p:3,    f:0.3 },
-  { id:'sweetpotato', name:'בטטה',          cat:'carbs',   icon:'🍠', kcal:86,  c:20,  p:1.6,  f:0.1 },
-  { id:'pasta',       name:'פסטה',          cat:'carbs',   icon:'🍝', kcal:131, c:25,  p:5,    f:1.1 },
-  { id:'bread',       name:'לחם מלא',       cat:'carbs',   icon:'🍞', kcal:247, c:41,  p:13,   f:3.4 },
-  { id:'oats',        name:'שיבולת שועל',   cat:'carbs',   icon:'🥣', kcal:389, c:66,  p:17,   f:7   },
-  { id:'potato',      name:'תפוח אדמה',     cat:'carbs',   icon:'🥔', kcal:77,  c:17,  p:2,    f:0.1 },
-  { id:'corn',        name:'תירס',          cat:'carbs',   icon:'🌽', kcal:96,  c:21,  p:3.4,  f:1.5 },
-  { id:'banana',      name:'בננה',          cat:'carbs',   icon:'🍌', kcal:89,  c:23,  p:1.1,  f:0.3 },
+  // carbs
+  { id:'rice',        name:'אורז',          cat:'carbs',   icon:'🍚', serving:150, kcal:130, c:28,  p:3,    f:0.3 },
+  { id:'sweetpotato', name:'בטטה',          cat:'carbs',   icon:'🍠', serving:200, kcal:86,  c:20,  p:1.6,  f:0.1 },
+  { id:'pasta',       name:'פסטה',          cat:'carbs',   icon:'🍝', serving:150, kcal:131, c:25,  p:5,    f:1.1 },
+  { id:'bread',       name:'לחם מלא',       cat:'carbs',   icon:'🍞', serving:50,  kcal:247, c:41,  p:13,   f:3.4 },
+  { id:'oats',        name:'שיבולת שועל',   cat:'carbs',   icon:'🥣', serving:50,  kcal:389, c:66,  p:17,   f:7   },
+  { id:'potato',      name:'תפוח אדמה',     cat:'carbs',   icon:'🥔', serving:200, kcal:77,  c:17,  p:2,    f:0.1 },
+  { id:'corn',        name:'תירס',          cat:'carbs',   icon:'🌽', serving:150, kcal:96,  c:21,  p:3.4,  f:1.5 },
+  { id:'banana',      name:'בננה',          cat:'carbs',   icon:'🍌', serving:120, kcal:89,  c:23,  p:1.1,  f:0.3 },
 
-  { id:'chicken',     name:'חזה עוף',       cat:'protein', icon:'🍗', kcal:165, c:0,   p:31,   f:3.6 },
-  { id:'tofu',        name:'טופו',          cat:'protein', icon:'🧈', kcal:76,  c:1.9, p:8,    f:4.8 },
-  { id:'salmon',      name:'סלמון',         cat:'protein', icon:'🐟', kcal:208, c:0,   p:20,   f:13  },
-  { id:'egg',         name:'ביצה',          cat:'protein', icon:'🥚', kcal:155, c:1.1, p:13,   f:11  },
-  { id:'tuna',        name:'טונה',          cat:'protein', icon:'🥫', kcal:132, c:0,   p:28,   f:1   },
-  { id:'beef',        name:'בקר רזה',       cat:'protein', icon:'🥩', kcal:250, c:0,   p:26,   f:15  },
-  { id:'yogurt',      name:'יוגורט יווני',  cat:'protein', icon:'🥛', kcal:59,  c:3.6, p:10,   f:0.4 },
-  { id:'lentils',     name:'עדשים',         cat:'protein', icon:'🫘', kcal:116, c:20,  p:9,    f:0.4 },
+  // protein
+  { id:'chicken',     name:'חזה עוף',       cat:'protein', icon:'🍗', serving:150, kcal:165, c:0,   p:31,   f:3.6 },
+  { id:'tofu',        name:'טופו',          cat:'protein', icon:'🧈', serving:150, kcal:76,  c:1.9, p:8,    f:4.8 },
+  { id:'salmon',      name:'סלמון',         cat:'protein', icon:'🐟', serving:150, kcal:208, c:0,   p:20,   f:13  },
+  { id:'egg',         name:'ביצה',          cat:'protein', icon:'🥚', serving:50,  kcal:155, c:1.1, p:13,   f:11  },
+  { id:'tuna',        name:'טונה',          cat:'protein', icon:'🥫', serving:100, kcal:132, c:0,   p:28,   f:1   },
+  { id:'beef',        name:'בקר רזה',       cat:'protein', icon:'🥩', serving:150, kcal:250, c:0,   p:26,   f:15  },
+  { id:'yogurt',      name:'יוגורט יווני',  cat:'protein', icon:'🥛', serving:200, kcal:59,  c:3.6, p:10,   f:0.4 },
+  { id:'lentils',     name:'עדשים',         cat:'protein', icon:'🫘', serving:200, kcal:116, c:20,  p:9,    f:0.4 },
 
-  { id:'avocado',     name:'אבוקדו',        cat:'fat',     icon:'🥑', kcal:160, c:9,   p:2,    f:15  },
-  { id:'oil',         name:'שמן זית',       cat:'fat',     icon:'🫒', kcal:884, c:0,   p:0,    f:100 },
-  { id:'walnut',      name:'אגוזי מלך',     cat:'fat',     icon:'🌰', kcal:654, c:14,  p:15,   f:65  },
-  { id:'almond',      name:'שקדים',         cat:'fat',     icon:'🥜', kcal:579, c:22,  p:21,   f:50  },
-  { id:'peanutbtr',   name:'חמאת בוטנים',   cat:'fat',     icon:'🫙', kcal:588, c:20,  p:25,   f:50  },
-  { id:'tahini',      name:'טחינה',         cat:'fat',     icon:'🧆', kcal:595, c:21,  p:17,   f:54  },
-  { id:'feta',        name:'גבינת פטה',     cat:'fat',     icon:'🧀', kcal:264, c:4,   p:14,   f:21  },
-  { id:'chia',        name:'זרעי צ׳יה',     cat:'fat',     icon:'🥄', kcal:486, c:42,  p:17,   f:31  },
+  // fat
+  { id:'avocado',     name:'אבוקדו',        cat:'fat',     icon:'🥑', serving:100, kcal:160, c:9,   p:2,    f:15  },
+  { id:'oil',         name:'שמן זית',       cat:'fat',     icon:'🫒', serving:15,  kcal:884, c:0,   p:0,    f:100 },
+  { id:'walnut',      name:'אגוזי מלך',     cat:'fat',     icon:'🌰', serving:30,  kcal:654, c:14,  p:15,   f:65  },
+  { id:'almond',      name:'שקדים',         cat:'fat',     icon:'🥜', serving:30,  kcal:579, c:22,  p:21,   f:50  },
+  { id:'peanutbtr',   name:'חמאת בוטנים',   cat:'fat',     icon:'🫙', serving:30,  kcal:588, c:20,  p:25,   f:50  },
+  { id:'tahini',      name:'טחינה',         cat:'fat',     icon:'🧆', serving:30,  kcal:595, c:21,  p:17,   f:54  },
+  { id:'feta',        name:'גבינת פטה',     cat:'fat',     icon:'🧀', serving:50,  kcal:264, c:4,   p:14,   f:21  },
+  { id:'chia',        name:'זרעי צ׳יה',     cat:'fat',     icon:'🥄', serving:15,  kcal:486, c:42,  p:17,   f:31  },
 ];
 
 const CAT_META = {
@@ -525,10 +528,11 @@ function renderBank(){
       card.dataset.cat = cat;
       card.dataset.id = f.id;
       card.draggable = true;
+      const sKcal = Math.round(f.kcal * f.serving / 100);
       card.innerHTML = `
         <div class="ico" aria-hidden="true">${f.icon}</div>
         <div class="nm">${f.name}</div>
-        <div class="kcal">${f.kcal} קק״ל / 100ג׳</div>`;
+        <div class="kcal">${f.serving}ג׳ · ${sKcal} קק״ל</div>`;
       grid.appendChild(card);
       attachDragSource(card, f);
     });
@@ -620,7 +624,13 @@ plateEl.addEventListener('drop', e=>{
 /* ---------- Plate management ---------- */
 let uidCounter = 0;
 function addToPlate(food){
-  plate.push({ ...food, uid:`${food.id}_${++uidCounter}` });
+  // scale per-100g macros to the food's realistic serving size
+  const k = food.serving / 100;
+  plate.push({
+    id:food.id, name:food.name, cat:food.cat, icon:food.icon, serving:food.serving,
+    kcal: food.kcal*k, c: food.c*k, p: food.p*k, f: food.f*k,
+    uid: `${food.id}_${++uidCounter}`,
+  });
   renderPlate();
   hideFeedback();
 }
