@@ -48,14 +48,6 @@
   }
   header.hero h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
   header.hero p{margin:4px 0 0;opacity:.9;font-size:14px}
-  .goal-toggle{display:flex;gap:6px;background:rgba(255,255,255,.15);padding:6px;border-radius:14px;backdrop-filter:blur(6px)}
-  .goal-btn{
-    border:none;background:transparent;color:#fff;font-family:inherit;font-weight:700;font-size:15px;
-    padding:10px 18px;border-radius:10px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:8px;
-  }
-  .goal-btn.active{background:#fff;color:var(--accent)}
-  .goal-btn:not(.active):hover{background:rgba(255,255,255,.1)}
-
   .layout{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-top:18px}
   @media (max-width:900px){.layout{grid-template-columns:1fr}}
 
@@ -71,6 +63,7 @@
   .category[data-cat="carbs"] h3{background:var(--carbs-soft);color:#92400e}
   .category[data-cat="protein"] h3{background:var(--protein-soft);color:#991b1b}
   .category[data-cat="fat"] h3{background:var(--fat-soft);color:#065f46}
+  .category[data-cat="veg"] h3{background:#dcfce7;color:#166534}
   .foods{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   @media (max-width:520px){.foods{grid-template-columns:repeat(2,1fr)}}
 
@@ -89,6 +82,7 @@
   .food[data-cat="carbs"]{border-color:#fde68a}
   .food[data-cat="protein"]{border-color:#fecaca}
   .food[data-cat="fat"]{border-color:#a7f3d0}
+  .food[data-cat="veg"]{border-color:#86efac}
 
   .plate-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
   .plate{
@@ -110,6 +104,7 @@
   .chip[data-cat="carbs"]{border-color:#fcd34d;background:#fffbeb}
   .chip[data-cat="protein"]{border-color:#fca5a5;background:#fef2f2}
   .chip[data-cat="fat"]{border-color:#6ee7b7;background:#f0fdf4}
+  .chip[data-cat="veg"]{border-color:#86efac;background:#f0fdf4}
   .chip .ico{font-size:18px}
   .chip .x{
     background:rgba(15,23,42,.08);border:none;width:20px;height:20px;border-radius:50%;
@@ -206,7 +201,7 @@
   .plan-summary b{font-weight:800}
 
   /* ---- lucide inline icons ---- */
-  .btn svg,.goal-btn svg,.panel h2 svg,header.hero h1 svg,.category h3 svg,
+  .btn svg,.panel h2 svg,header.hero h1 svg,.category h3 svg,
   .seg-opt svg,.btn-edit svg,.intake-head h1 svg{
     width:1.05em;height:1.05em;stroke-width:2.4;flex-shrink:0;
   }
@@ -232,11 +227,16 @@
   .coach-bubble.happy{border-color:#86efac;background:#f0fdf4}
   .coach-bubble.think{border-color:#fcd34d;background:#fffbeb}
 
-  /* ---- step badge ---- */
+  /* ---- step badge + progress dots ---- */
   .step-badge{
-    display:inline-block;font-size:12px;font-weight:700;background:rgba(255,255,255,.22);
-    padding:3px 10px;border-radius:999px;vertical-align:middle;margin-right:6px;
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
+    background:rgba(255,255,255,.22);padding:4px 12px;border-radius:999px;
+    vertical-align:middle;margin-right:6px;
   }
+  .step-dots{display:inline-flex;gap:5px}
+  .step-dots .dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:.2s}
+  .step-dots .dot.done{background:rgba(255,255,255,.9)}
+  .step-dots .dot.current{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3)}
 
   /* ---- meal kcal target hint ---- */
   .meal-kcal-target{
@@ -420,7 +420,11 @@
     </div>
     <div class="feedback" id="feedback2" role="status"></div>
     <div class="actions">
-      <button class="btn btn-ghost" id="summary-back"><i data-lucide="arrow-right"></i> חזרה לעריכת ארוחת ערב</button>
+      <button class="btn btn-ghost" data-edit-meal="0"><i data-lucide="sunrise"></i> ערוך בוקר</button>
+      <button class="btn btn-ghost" data-edit-meal="1"><i data-lucide="sun"></i> ערוך צהריים</button>
+      <button class="btn btn-ghost" data-edit-meal="2"><i data-lucide="moon"></i> ערוך ערב</button>
+    </div>
+    <div class="actions">
       <button class="btn btn-primary" id="restart-btn"><i data-lucide="rotate-ccw"></i> התחל מחדש</button>
     </div>
   </section>
@@ -459,13 +463,23 @@ const FOODS = [
   { id:'tahini',      name:'טחינה',         cat:'fat',     icon:'🧆', serving:30,  kcal:595, c:21,  p:17,   f:54  },
   { id:'feta',        name:'גבינת פטה',     cat:'fat',     icon:'🧀', serving:50,  kcal:264, c:4,   p:14,   f:21  },
   { id:'chia',        name:'זרעי צ׳יה',     cat:'fat',     icon:'🥄', serving:15,  kcal:486, c:42,  p:17,   f:31  },
+
+  // vegetables
+  { id:'cucumber',    name:'מלפפון',        cat:'veg',     icon:'🥒', serving:100, kcal:15,  c:3.6, p:0.7,  f:0.1 },
+  { id:'tomato',      name:'עגבנייה',       cat:'veg',     icon:'🍅', serving:120, kcal:18,  c:3.9, p:0.9,  f:0.2 },
+  { id:'lettuce',     name:'חסה',           cat:'veg',     icon:'🥬', serving:80,  kcal:15,  c:2.9, p:1.4,  f:0.2 },
+  { id:'broccoli',    name:'ברוקולי',       cat:'veg',     icon:'🥦', serving:100, kcal:35,  c:7,   p:2.8,  f:0.4 },
+  { id:'carrot',      name:'גזר',           cat:'veg',     icon:'🥕', serving:80,  kcal:41,  c:10,  p:0.9,  f:0.2 },
+  { id:'pepper',      name:'פלפל',          cat:'veg',     icon:'🫑', serving:100, kcal:31,  c:6,   p:1,    f:0.3 },
 ];
 
 const CAT_META = {
   carbs:   { he:'פחמימות', icon:'wheat' },
   protein: { he:'חלבונים', icon:'drumstick' },
   fat:     { he:'שומנים',  icon:'droplet' },
+  veg:     { he:'ירקות',   icon:'salad' },
 };
+const CATS = ['carbs','protein','fat','veg'];
 
 const GOAL_INTRO = {
   bulk:'לבניית מסה צריך עודף קלורי, פחמימות גבוהות לאנרגיה וחלבון מספק לבניית שריר.',
@@ -516,7 +530,7 @@ function computePlan(goal){
 const bankEl = document.getElementById('bank');
 function renderBank(){
   bankEl.innerHTML = '';
-  ['carbs','protein','fat'].forEach(cat=>{
+  CATS.forEach(cat=>{
     const wrap = document.createElement('div');
     wrap.className = 'category';
     wrap.dataset.cat = cat;
@@ -702,7 +716,7 @@ function setGoal(g){
   document.querySelector('[data-target="protein"]').textContent = `יעד: ${t.protein[0]}–${t.protein[1]}%`;
   document.querySelector('[data-target="fat"]').textContent     = `יעד: ${t.fat[0]}–${t.fat[1]}%`;
   document.getElementById('plan-summary').innerHTML =
-    `יעד יומי: <b>${plan.dailyKcal}</b> קק״ל · חלבון: <b>${plan.proteinG}</b> ג׳ · מינ׳ לארוחה: <b>${plan.minKcal}</b> קק״ל`;
+    `יעד יומי: <b>${plan.dailyKcal}</b> קק״ל · חלבון: <b>${plan.proteinG}</b> ג׳ · מטרה: <b>${plan.name}</b>`;
   updateCoach('neutral', COACH_TIP[g]);
   hideFeedback();
 }
@@ -735,10 +749,10 @@ document.getElementById('check-btn').addEventListener('click', ()=>{
   const issues = [];
   const wins = [];
 
-  // category coverage
+  // category coverage (per meal: macros required; veg checked at daily summary)
   ['carbs','protein','fat'].forEach(cat=>{
     if(!m.categoriesPresent.has(cat)){
-      issues.push(`חסרה קטגוריה: <b>${CAT_META[cat].he}</b> — ארוחה מאוזנת חייבת לכלול את כל שלוש הקטגוריות.`);
+      issues.push(`חסרה קטגוריה: <b>${CAT_META[cat].he}</b> — ארוחה מאוזנת חייבת לכלול פחמימה, חלבון ושומן.`);
     }
   });
 
@@ -788,8 +802,8 @@ const coachBubbleEl = document.getElementById('coach-bubble');
 document.getElementById('coach-avatar').src = KLIL_AVATAR;
 
 const COACH_TIP = {
-  bulk:'בחרת בניית מסה — נרכיב צלחת עם פחמימות איכותיות וחלבון מספק לבניית שריר.',
-  cut :'מטרת חיטוב — נשים דגש על חלבון גבוה ופחמימות מבוקרות כדי לשמר שריר.',
+  bulk:'בחרת בניית מסה — נרכיב תפריט יומי עם פחמימות איכותיות וחלבון מספק בכל ארוחה.',
+  cut :'מטרת חיטוב — בכל ארוחה נשים דגש על חלבון גבוה ופחמימות מבוקרות.',
 };
 
 // mood: 'neutral' | 'happy' | 'think'
@@ -828,10 +842,23 @@ function submitIntake(){
   goToStep(0);
 }
 
+function prefillIntake(){
+  if(!userData) return;
+  document.querySelector(`input[name="sex"][value="${userData.sex}"]`).checked = true;
+  document.querySelector(`input[name="goal"][value="${currentGoal}"]`).checked = true;
+  document.getElementById('in-age').value      = userData.age;
+  document.getElementById('in-weight').value   = userData.weight;
+  document.getElementById('in-height').value   = userData.height;
+  document.getElementById('in-activity').value = userData.activity;
+  errEl.classList.remove('show');
+}
+
 document.getElementById('intake-submit').addEventListener('click', submitIntake);
 document.getElementById('edit-data').addEventListener('click', ()=>{
+  prefillIntake();
   appEl.style.display = 'none';
   intakeEl.style.display = '';
+  window.scrollTo(0,0);
 });
 
 /* ---------- Meal navigation ---------- */
@@ -847,7 +874,11 @@ function setMealUI(){
   const plan = computePlan(currentGoal);
   const mealKcal = Math.round(plan.dailyKcal * meta.share);
   mealTitleEl.textContent = meta.he;
-  stepBadgeEl.textContent = `שלב ${currentStep+1}/3`;
+  const dots = [0,1,2].map(i=>{
+    const cls = i<currentStep ? 'done' : (i===currentStep ? 'current' : '');
+    return `<span class="dot ${cls}"></span>`;
+  }).join('');
+  stepBadgeEl.innerHTML = `שלב ${currentStep+1}/3 <span class="step-dots">${dots}</span>`;
   document.getElementById('meal-kcal-target').innerHTML =
     `יעד קלורי ל${meta.he}: <b>${mealKcal}</b> קק״ל (${Math.round(meta.share*100)}% מהיעד היומי)`;
   const t = plan.targets;
@@ -924,6 +955,8 @@ function renderSummary(){
   const issues=[], wins=[];
   const kLow=Math.round(plan.dailyKcal*0.9), kHigh=Math.round(plan.dailyKcal*1.1);
   if(all.length){
+    if(m.categoriesPresent.has('veg')) wins.push('ירקות בתפריט ✓');
+    else issues.push('אין ירקות בתפריט — מומלץ לפחות מנת ירקות אחת ביום.');
     if(m.totalKcal<kLow) issues.push(`סה״כ קלוריות נמוך מהיעד היומי (${m.totalKcal} מול כ-${plan.dailyKcal} קק״ל).`);
     else if(m.totalKcal>kHigh) issues.push(`סה״כ קלוריות גבוה מהיעד היומי (${m.totalKcal} מול כ-${plan.dailyKcal} קק״ל).`);
     else wins.push(`קלוריות יומיות: ${m.totalKcal} ✓ (יעד כ-${plan.dailyKcal})`);
@@ -959,10 +992,13 @@ function renderSummary(){
   refreshIcons();
 }
 
-document.getElementById('summary-back').addEventListener('click', ()=>{
+function editMeal(i){
   summaryEl.style.display='none';
   appEl.style.display='';
-  goToStep(2);
+  goToStep(i);
+}
+document.querySelectorAll('[data-edit-meal]').forEach(btn=>{
+  btn.addEventListener('click', ()=> editMeal(+btn.dataset.editMeal));
 });
 document.getElementById('restart-btn').addEventListener('click', ()=>{
   meals={breakfast:[],lunch:[],dinner:[]};
@@ -972,6 +1008,7 @@ document.getElementById('restart-btn').addEventListener('click', ()=>{
   window.scrollTo(0,0);
 });
 document.getElementById('summary-edit').addEventListener('click', ()=>{
+  prefillIntake();
   summaryEl.style.display='none';
   appEl.style.display='none';
   intakeEl.style.display='';
