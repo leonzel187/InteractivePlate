@@ -517,9 +517,10 @@ function computePlan(goal){
   let fatPct = 25;                       // ~0.8-1 g/kg, fixed share
   let carbsPct = 100 - proteinPct - fatPct;
   const range = (c,w)=>[Math.max(5,Math.round(c-w)), Math.round(c+w)];
+  // widened macro ranges (±10%) for friendlier UX
   return {
     name: goal==='bulk' ? 'בניית מסה' : 'חיטוב',
-    targets:{ carbs:range(carbsPct,6), protein:range(proteinPct,6), fat:range(fatPct,6) },
+    targets:{ carbs:range(carbsPct,10), protein:range(proteinPct,10), fat:range(fatPct,10) },
     minKcal: Math.round(dailyKcal/3),    // one meal ≈ third of daily target
     intro: GOAL_INTRO[goal],
     dailyKcal, proteinG, tdee:Math.round(tdee),
@@ -756,10 +757,10 @@ document.getElementById('check-btn').addEventListener('click', ()=>{
     }
   });
 
-  // meal kcal vs personalized meal target (±15%)
+  // meal kcal vs personalized meal target (±25% — friendly tolerance)
   const meta = MEAL_META[STEPS[currentStep]];
   const mealKcal = Math.round(goal.dailyKcal * meta.share);
-  const lowK = Math.round(mealKcal*0.85), highK = Math.round(mealKcal*1.15);
+  const lowK = Math.round(mealKcal*0.75), highK = Math.round(mealKcal*1.25);
   if(m.totalKcal < lowK){
     issues.push(`קלוריות נמוכות מדי (${m.totalKcal} קק״ל). היעד ל${meta.he} הוא כ-${mealKcal} קק״ל — הוסף עוד מאכלים.`);
   } else if(m.totalKcal > highK){
@@ -786,11 +787,14 @@ document.getElementById('check-btn').addEventListener('click', ()=>{
   });
 
   if(issues.length === 0){
-    showFeedback('good', `מעולה! ${meta.he} מתאימה למטרת ${goal.name}`, wins, goal.intro);
-    updateCoach('happy',`${meta.he} מאוזנת בדיוק. אפשר להמשיך לארוחה הבאה.`);
+    showFeedback('good', `מעולה! ${meta.he} מאוזנת יפה למטרת ${goal.name}`, wins, goal.intro);
+    updateCoach('happy',`${meta.he} נראית מצוין. אפשר להמשיך לארוחה הבאה.`);
+  } else if(issues.length <= 2){
+    showFeedback('warn', `${meta.he} כמעט שם — שינויים קטנים`, issues, goal.intro);
+    updateCoach('think','קרוב מאוד! תיקון קל ויהיה מעולה. אפשר גם להמשיך כך.');
   } else {
-    showFeedback('bad', `${meta.he} עדיין לא מתאימה למטרת ${goal.name}`, issues, goal.intro);
-    updateCoach('think','כמעט שם. בדוק את ההערות שסימנתי ונסה שוב.');
+    showFeedback('bad', `${meta.he} צריכה התאמות לפי ${goal.name}`, issues, goal.intro);
+    updateCoach('think','שווה לבדוק שוב את ההערות. זוכר — אין צריך לקלוע בול, רק להתקרב.');
   }
 });
 
@@ -953,7 +957,8 @@ function renderSummary(){
   document.getElementById('day-kcal').textContent = m.totalKcal;
 
   const issues=[], wins=[];
-  const kLow=Math.round(plan.dailyKcal*0.9), kHigh=Math.round(plan.dailyKcal*1.1);
+  // daily kcal tolerance ±15%
+  const kLow=Math.round(plan.dailyKcal*0.85), kHigh=Math.round(plan.dailyKcal*1.15);
   if(all.length){
     if(m.categoriesPresent.has('veg')) wins.push('ירקות בתפריט ✓');
     else issues.push('אין ירקות בתפריט — מומלץ לפחות מנת ירקות אחת ביום.');
@@ -973,7 +978,8 @@ function renderSummary(){
   let kind,title,points;
   if(all.length===0){ kind='warn'; title='התפריט ריק'; points=['חזור לארוחות והרכב תפריט יומי.']; }
   else if(issues.length===0){ kind='good'; title=`מצוין! התפריט היומי מתאים למטרת ${plan.name}`; points=wins; }
-  else { kind='bad'; title='התפריט היומי עדיין לא עומד ביעד'; points=issues; }
+  else if(issues.length<=2){ kind='warn'; title='כמעט שם — שינויים קטנים יביאו את התפריט ליעד'; points=issues; }
+  else { kind='bad'; title='התפריט היומי צריך התאמות'; points=issues; }
   fb2El.className = `feedback show ${kind}`;
   fb2El.innerHTML = `<div class="icon"><i data-lucide="${iconMap[kind]}"></i></div>
     <div class="body"><strong>${title}</strong>
@@ -982,12 +988,15 @@ function renderSummary(){
   if(kind==='good'){
     coach2Bubble.className='coach-bubble happy';
     coach2Bubble.textContent='כל הכבוד! הרכבת תפריט יומי מאוזן שתואם את המטרה והנתונים האישיים שלך.';
-  } else if(kind==='warn'){
+  } else if(all.length===0){
     coach2Bubble.className='coach-bubble';
     coach2Bubble.textContent='עדיין לא בחרת מאכלים. חזור לארוחות והרכב תפריט מלא.';
+  } else if(kind==='warn'){
+    coach2Bubble.className='coach-bubble think';
+    coach2Bubble.textContent='קרוב מאוד. שינויים קטנים בארוחות יביאו את התפריט ליעד.';
   } else {
     coach2Bubble.className='coach-bubble think';
-    coach2Bubble.textContent='קרוב! חזור לארוחות, תקן לפי ההערות, והתפריט היומי יתאזן.';
+    coach2Bubble.textContent='התפריט צריך התאמות. אין צריך לקלוע בול — כיוון כללי נכון מספיק.';
   }
   refreshIcons();
 }
